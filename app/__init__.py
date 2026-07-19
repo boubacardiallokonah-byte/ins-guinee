@@ -18,11 +18,13 @@ def create_app():
 
     app.config["SECRET_KEY"] = "INS_GUINEE_2026"
 
-    app.config["SQLALCHEMY_DATABASE_URI"] = (
+import os
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
+        "DATABASE_URL",
         "postgresql://postgres:BNene2332@localhost:5432/ins_guinee"
     )
-
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # ==========================
     # Configuration Mail
