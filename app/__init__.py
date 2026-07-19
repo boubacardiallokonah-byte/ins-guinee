@@ -1,3 +1,4 @@
+import os
 from flask import Flask, redirect
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
@@ -18,13 +19,12 @@ def create_app():
 
     app.config["SECRET_KEY"] = "INS_GUINEE_2026"
 
-import os
-
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
         "DATABASE_URL",
         "postgresql://postgres:BNene2332@localhost:5432/ins_guinee"
     )
-        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # ==========================
     # Configuration Mail
