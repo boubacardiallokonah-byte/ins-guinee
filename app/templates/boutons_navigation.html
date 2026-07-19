@@ -1,0 +1,37 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <button
+            class="btn btn-secondary"
+            onclick="history.back()">
+
+            <i class="bi bi-arrow-left-circle"></i>
+
+            Retour
+
+        </button>
+
+        <button
+            class="btn btn-info"
+            onclick="location.reload()">
+
+            <i class="bi bi-arrow-clockwise"></i>
+
+            Actualiser
+
+        </button>
+
+    </div>
+
+    <a
+        href="{{ url_for('auth.dashboard') }}"
+        class="btn btn-primary">
+
+        <i class="bi bi-house-door-fill"></i>
+
+        Accueil
+
+    </a>
+
+</div>

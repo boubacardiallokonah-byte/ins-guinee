@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<title>INS Guinée | Statistiques</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    background:#eef3f8;
+}
+
+.navbar{
+    background:linear-gradient(90deg,#0b3d91,#1565c0);
+}
+
+.card{
+    border:none;
+    border-radius:18px;
+    box-shadow:0 10px 20px rgba(0,0,0,.12);
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    transition:.3s;
+}
+
+.kpi{
+    font-size:55px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.section-title{
+    margin-top:40px;
+    margin-bottom:20px;
+    font-weight:bold;
+    color:#0b3d91;
+}
+
+.badge-alerte{
+    font-size:14px;
+}
+
+footer{
+    background:#0b3d91;
+    color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark shadow">
+
+<div class="container-fluid">
+
+<div class="d-flex align-items-center">
+
+<img src="{{ url_for('static', filename='images/OIP.png') }}"
+width="60"
+class="rounded-circle bg-white p-1 me-3">
+
+<img src="{{ url_for('static', filename='images/R.png') }}"
+width="50"
+class="me-3">
+
+<div>
+<h2 class="text-white mb-0">INS Guinée</h2>
+<small class="text-white">Tableau de bord statistique</small>
+</div>
+
+</div>
+
+<div>
+<a href="/dashboard" class="btn btn-secondary me-2">
+<i class="bi bi-arrow-left-circle"></i> Retour
+</a>
+<a href="{{ url_for('auth.statistiques') }}" class="btn btn-info me-2">
+<i class="bi bi-arrow-repeat"></i> Actualiser
+</a>
+<a href="/dashboard" class="btn btn-primary">
+<i class="bi bi-house-fill"></i> Accueil
+</a>
+</div>
+
+</div>
+
+</nav>
+
+<div class="container mt-5">
+
+<!-- ================= FILTRES ================= -->
+
+<div class="card p-4 mb-4">
+
+<h5 class="mb-3"><i class="bi bi-funnel-fill"></i> Filtres</h5>
+
+<form method="get" action="{{ url_for('auth.statistiques') }}" class="row g-3">
+
+    <div class="col-md-3">
+        <label class="form-label">Année</label>
+        <select name="annee" class="form-select">
+            <option value="">Toutes</option>
+            {% for a in annees_dispo %}
+            <option value="{{ a }}" {% if annee_filtre==a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Direction</label>
+        <select name="direction_id" class="form-select">
+            <option value="">Toutes</option>
+            {% for d in directions_liste %}
+            <option value="{{ d.id }}" {% if direction_filtre==d.id %}selected{% endif %}>{{ d.nom_direction }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Statut</label>
+        <select name="statut" class="form-select">
+            <option value="">Tous</option>
+            <option value="APPROUVE" {% if statut_filtre=="APPROUVE" %}selected{% endif %}>Approuvé</option>
+            <option value="REFUSE" {% if statut_filtre=="REFUSE" %}selected{% endif %}>Refusé</option>
+            <option value="EN_ATTENTE" {% if statut_filtre=="EN_ATTENTE" %}selected{% endif %}>En attente</option>
+        </select>
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-search"></i> Filtrer
+        </button>
+    </div>
+
+</form>
+
+</div>
+
+<!-- ================= KPI ================= -->
+
+<div class="row g-4">
+
+<div class="col-md-3">
+<div class="card bg-primary text-white">
+<div class="card-body text-center">
+<h5>Total congés</h5>
+<div class="kpi">{{ total }}</div>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card bg-success text-white">
+<div class="card-body text-center">
+<h5>Approuvés ({{ taux_approbation }}%)</h5>
+<div class="kpi">{{ approuves }}</div>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card bg-danger text-white">
+<div class="card-body text-center">
+<h5>Refusés ({{ taux_refus }}%)</h5>
+<div class="kpi">{{ refuses }}</div>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card bg-warning">
+<div class="card-body text-center">
+<h5>En attente ({{ taux_attente }}%)</h5>
+<div class="kpi">{{ attente }}</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- ================= ALERTES ================= -->
+
+{% if alertes %}
+<div class="section-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Alertes</div>
+
+<div class="card p-4 mb-4">
+    {% for a in alertes %}
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+        <span>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            La direction <strong>{{ a.direction }}</strong> a
+            <strong>{{ a.nombre }}</strong> congés qui se chevauchent en même temps.
+        </span>
+        <span class="badge bg-danger badge-alerte">Attention</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ================= GRAPHIQUES ================= -->
+
+<div class="section-title"><i class="bi bi-bar-chart-fill"></i> Analyses graphiques</div>
+
+<div class="row g-4">
+
+<div class="col-md-6">
+<div class="card p-4">
+<h5>Congés approuvés par direction</h5>
+<canvas id="chartDirection"></canvas>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card p-4">
+<h5>Évolution mensuelle des demandes</h5>
+<canvas id="chartMois"></canvas>
+</div>
+</div>
+
+<div class="col-md-12">
+<div class="card p-4">
+<h5>Nombre d'agents par direction</h5>
+<div style="height: 400px;">
+    <canvas id="chartAgents"></canvas>
+</div>
+</div>
+</div>
+
+<!-- ================= TOP 5 ================= -->
+
+<div class="section-title"><i class="bi bi-trophy-fill"></i> Top 5 directions (congés approuvés)</div>
+
+<div class="card p-4 mb-4">
+<table class="table table-hover">
+<thead>
+<tr>
+<th>Rang</th>
+<th>Direction</th>
+<th>Congés approuvés</th>
+</tr>
+</thead>
+<tbody>
+{% for nom, nb in top5 %}
+<tr>
+<td>
+{% if loop.index==1 %}🥇{% elif loop.index==2 %}🥈{% elif loop.index==3 %}🥉{% else %}{{ loop.index }}{% endif %}
+</td>
+<td>{{ nom }}</td>
+<td>{{ nb }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<!-- ================= CALENDRIER DES CONGES EN COURS ================= -->
+
+<div class="section-title"><i class="bi bi-calendar-week-fill"></i> Congés en cours aujourd'hui</div>
+
+<div class="card p-4 mb-5">
+
+{% if conges_en_cours %}
+<table class="table table-striped">
+<thead>
+<tr>
+<th>Agent</th>
+<th>Direction</th>
+<th>Début</th>
+<th>Fin</th>
+</tr>
+</thead>
+<tbody>
+{% for c in conges_en_cours %}
+<tr>
+<td>{{ c.utilisateur.prenom }} {{ c.utilisateur.nom }}</td>
+<td>{{ c.utilisateur.direction.nom_direction if c.utilisateur.direction else "-" }}</td>
+<td>{{ c.date_debut }}</td>
+<td>{{ c.date_fin }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p class="text-muted mb-0">Aucun agent en congé aujourd'hui.</p>
+{% endif %}
+
+</div>
+
+</div>
+
+<footer class="text-center p-3">
+© 2026 <strong>Institut National de la Statistique (INS)</strong><br>
+République de Guinée 🇬🇳
+
+</footer>
+
+<script>
+
+// Congés approuvés par direction
+new Chart(document.getElementById('chartDirection'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels_direction | tojson }},
+        datasets: [{
+            label: 'Congés approuvés',
+            data: {{ valeurs_direction | tojson }},
+            backgroundColor: '#1565c0'
+        }]
+    }
+});
+
+// Évolution mensuelle
+new Chart(document.getElementById('chartMois'), {
+    type: 'line',
+    data: {
+        labels: {{ labels_mois | tojson }},
+        datasets: [{
+            label: 'Demandes de congés',
+            data: {{ valeurs_mois | tojson }},
+            borderColor: '#0b3d91',
+            backgroundColor: 'rgba(11,61,145,0.2)',
+            fill: true,
+            tension: 0.3
+        }]
+    }
+});
+
+
+// Agents par direction
+new Chart(document.getElementById('chartAgents'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels_agents | tojson }},
+        datasets: [{
+            label: "Nombre d'agents",
+            data: {{ valeurs_agents | tojson }},
+            backgroundColor: '#6f42c1'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: {
+                ticks: {
+                    autoSkip: false,
+                    maxRotation: 30,
+                    minRotation: 30
+                }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,342 @@
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+
+        <meta charset="UTF-8">
+
+        <title>INS Guinée - Tableau de bord</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+
+    body{
+        background:#eef3f8;
+    }
+
+    .navbar{
+        background:linear-gradient(90deg,#0b3d91,#1565c0)!important;
+    }
+
+    .sidebar{
+        background:white;
+        min-height:90vh;
+        border-radius:0 20px 20px 0;
+    }
+
+    .hero{
+        background:linear-gradient(135deg,#0b3d91,#1976d2);
+        color:white;
+        border-radius:20px;
+        padding:35px;
+        margin-bottom:30px;
+        box-shadow:0 10px 20px rgba(0,0,0,.2);
+    }
+
+    .card{
+        border:none;
+        border-radius:18px;
+        box-shadow:0 8px 20px rgba(0,0,0,.12);
+        transition:.3s;
+    }
+
+    .card:hover{
+        transform:translateY(-6px);
+    }
+
+    .btn{
+        border-radius:12px;
+    }
+
+    footer{
+        background:#0b3d91!important;
+    }
+
+    </style>
+
+    </head>
+    <body>
+
+
+    <nav class="navbar navbar-dark bg-primary shadow">
+
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center">
+
+                <!-- Logo INS -->
+                <img
+                src="{{ url_for('static', filename='images/OIP.png') }}"
+                width="65"
+                height="65"
+                class="me-3 rounded-circle bg-white p-1 shadow">
+
+                <img
+                src="{{ url_for('static', filename='images/R.png') }}"
+                width="55"
+                class="me-3 rounded shadow">
+
+                <div>
+
+                    <h3 class="text-white mb-0">
+
+                        INS Guinée
+
+                    </h3>
+
+                    <small class="text-white">
+
+                        Système de Gestion des Congés
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <a href="/logout" class="btn btn-danger">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                Déconnexion
+
+            </a>
+
+        </div>
+
+    </nav>
+
+    <div class="container-fluid">
+    <div class="row">
+
+    <div class="col-md-3 sidebar p-4">
+
+    <h4 class="text-primary">
+
+    <i class="bi bi-list"></i>
+
+    Menu
+
+    </h4>
+
+    <hr>
+
+
+<div class="d-grid gap-3">
+
+<a href="/nouveau_conge" class="btn btn-primary">
+    <i class="bi bi-pencil-square me-2"></i>
+    Nouvelle demande
+</a>
+
+<a href="/mes_conges" class="btn btn-success">
+    <i class="bi bi-folder2-open me-2"></i>
+    Mes demandes
+</a>
+
+{% if current_user.role=="DRH" or current_user.role=="ADMIN" %}
+
+<a href="/validation_conges" class="btn btn-warning">
+    <i class="bi bi-check2-square me-2"></i>
+    Validation
+</a>
+
+<a href="/statistiques" class="btn btn-info">
+    <i class="bi bi-bar-chart-fill me-2"></i>
+    Statistiques
+</a>
+
+
+<a href="/gestion_utilisateurs" class="btn btn-dark">
+    <i class="bi bi-people-fill me-2"></i>
+    Gestion des utilisateurs
+</a>
+
+{% endif %}
+
+    </div>
+
+    </div>
+
+    <div class="col-md-9 p-5">
+
+    <div class="hero">
+
+    <h2 class="display-6 fw-bold">
+
+    Bienvenue
+
+    {{ current_user.prenom }}
+
+    {{ current_user.nom }}
+
+    👋
+
+    </h2>
+
+    <p class="lead mb-0">
+
+    Système de Gestion des Congés
+    Institut National de la Statistique
+    République de Guinée
+
+    </p>
+
+    </div>
+
+    <p class="text-muted">
+
+    Vous êtes connecté au système de gestion des congés
+    de l'INS Guinée.
+
+    </p>
+
+    <hr>
+
+    {% if current_user.role == "DRH" %}
+    <div class="row">
+
+    <div class="col-md-3">
+
+    <div class="card text-bg-primary">
+
+    <div class="card-body">
+
+<h5>
+    <i class="bi bi-calendar-check-fill me-2"></i>
+    Total congés
+</h5>
+
+    <h2>{{ total }}</h2>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+    <div class="card text-bg-success">
+
+    <div class="card-body">
+
+<h5>
+    <i class="bi bi-check-circle-fill me-2"></i>
+    Approuvés
+</h5>
+
+    <h2>{{ approuves }}</h2>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+    <div class="card text-bg-danger">
+
+    <div class="card-body">
+
+<h5>
+    <i class="bi bi-x-circle-fill me-2"></i>
+    Refusés
+</h5>
+
+    <h2>{{ refuses }}</h2>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+    <div class="card text-bg-warning">
+
+    <div class="card-body">
+
+<h5>
+    <i class="bi bi-hourglass-split me-2"></i>
+    En attente
+</h5>
+
+    <h2>{{ attente }}</h2>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    {% endif %}
+
+    <hr>
+
+    <h4>
+
+    Bienvenue dans votre espace personnel.
+
+    </h4>
+
+    <p>
+
+    À partir de ce tableau de bord, vous pouvez :
+
+    </p>
+
+    <div class="alert alert-primary">
+
+    <h5>Fonctionnalités disponibles</h5>
+
+    <ul>
+
+    <li>✅ Déposer une demande de congé</li>
+
+
+    <li>✅ Suivre l'état des validations</li>
+
+    {% if current_user.role=="DRH" %}
+
+    <li>✅ Valider les demandes</li>
+
+    {% endif %}
+
+    </ul>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    </div>
+
+
+    <footer class="bg-primary text-center text-white p-3 mt-4">
+
+    © 2026
+
+    <strong>
+
+    Institut National de la Statistique (INS)
+
+    </strong>
+
+    <br>
+
+    République de Guinée 🇬🇳
+
+    </footer>
+
+
+    </body>
+
+
+    </html>

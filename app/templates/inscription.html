@@ -1,0 +1,146 @@
+<form method="POST">
+
+    <label>Nom :</label><br>
+    <input type="text" name="nom" required><br><br>
+
+    <label>Prénom :</label><br>
+    <input type="text" name="prenom" required><br><br>
+
+    <label>Email :</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <label>Téléphone :</label><br>
+    <input type="text" name="telephone"><br><br>
+
+    <label>Type d'agent :</label><br>
+    <select name="type_agent" id="type_agent">
+        <option value="fonctionnaire">Fonctionnaire</option>
+        <option value="contractuel">Contractuel</option>
+    </select>
+    <br><br>
+
+    <label>Matricule :</label><br>
+    <input
+        type="text"
+        id="matricule"
+        name="matricule">
+    <br><br>
+
+    <label>Direction :</label><br>
+
+    <select
+        id="direction"
+        name="direction_id"
+        required>
+
+        <option value="">Choisir une direction</option>
+
+        {% for d in directions %}
+
+        <option value="{{ d.id }}">
+            {{ d.nom_direction }}
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <br><br>
+
+    <label>Sous-direction :</label><br>
+
+    <select
+        id="sous_direction"
+        name="sous_direction_id"
+        required>
+
+        <option value="">Choisir une sous-direction</option>
+
+    </select>
+
+    <br><br>
+
+    <label>Mot de passe :</label><br>
+
+    <input
+        type="password"
+        name="mot_de_passe"
+        required>
+
+    <br><br>
+
+    <button type="submit">
+        S'inscrire
+    </button>
+
+</form>
+
+<script>
+
+// =============================
+// Gestion du matricule
+// =============================
+
+const typeAgent = document.getElementById("type_agent");
+const matricule = document.getElementById("matricule");
+
+function gererMatricule(){
+
+    if(typeAgent.value === "contractuel"){
+
+        matricule.value = "";
+        matricule.disabled = true;
+        matricule.removeAttribute("required");
+
+    }else{
+
+        matricule.disabled = false;
+        matricule.setAttribute("required", true);
+
+    }
+
+}
+
+typeAgent.addEventListener("change", gererMatricule);
+
+gererMatricule();
+
+// =============================
+// Chargement des sous-directions
+// =============================
+
+const direction = document.getElementById("direction");
+const sousDirection = document.getElementById("sous_direction");
+
+direction.addEventListener("change", function(){
+
+    if(this.value === ""){
+
+        sousDirection.innerHTML =
+            "<option value=''>Choisir une sous-direction</option>";
+
+        return;
+
+    }
+
+    fetch("/sous_directions/" + this.value)
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        sousDirection.innerHTML =
+            "<option value=''>Choisir une sous-direction</option>";
+
+        data.forEach(function(sd){
+
+            sousDirection.innerHTML +=
+                `<option value="${sd.id}">${sd.nom}</option>`;
+
+        });
+
+    });
+
+});
+
+</script>

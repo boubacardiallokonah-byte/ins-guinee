@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mes demandes de congé</title>
+</head>
+<body>
+
+<h1>Mes demandes de congé</h1>
+
+<table border="1">
+
+    <tr>
+        <th>ID</th>
+        <th>Date début</th>
+        <th>Date fin</th>
+        <th>Motif</th>
+        <th>Statut</th>
+    </tr>
+
+    {% for conge in conges %}
+    <tr>
+        <td>{{ conge.id }}</td>
+        <td>{{ conge.date_debut }}</td>
+        <td>{{ conge.date_fin }}</td>
+        <td>{{ conge.motif }}</td>
+        <td>{{ conge.statut }}</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>
